@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/LOGO-WHITE.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#003DAC" />
+    <title>MARKET TOLL</title>
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@300,301,400,401,500,501,700,701,900,901,1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Shown until React replaces the contents of #root. */
+      .splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #f4f7fc; }
+      .splash img { width: 132px; height: 132px; animation: splash-breathe 1.6s ease-in-out infinite; }
+      .splash i { display: block; width: 160px; height: 4px; border-radius: 4px; overflow: hidden; background: #e2e9f4; }
+      .splash i::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #0098ea, #003dac); animation: splash-run 1.1s ease-in-out infinite; }
+      @keyframes splash-breathe { 50% { transform: scale(1.05); } }
+      @keyframes splash-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) { .splash img, .splash i::after { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="splash" role="status" aria-label="Loading Market Toll">
+        <img src="/markettol-logo.png" alt="" width="132" height="132" />
+        <i></i>
+      </div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

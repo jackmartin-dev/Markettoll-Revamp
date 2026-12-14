@@ -1,0 +1,150 @@
+/* App-like behaviour on small screens. Desktop styles are untouched. */
+
+@media (max-width: 1023.98px) {
+  body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+  button, a, [role="button"] { touch-action: manipulation; }
+  button:active:not(:disabled), a.pressable:active { scale: 0.97; }
+
+  /* Room for the fixed bottom bar. */
+  .has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .has-actionbar { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+  /* A page's main action, pinned where the thumb is. */
+  .action-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    border-top: 1px solid #e2e9f4;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 639.98px) {
+  /* iOS zooms into inputs smaller than 16px. */
+  input, textarea, select, .field { font-size: 16px !important; }
+
+  /* Every dialog is a bottom sheet. */
+  dialog:not(.drawer):not(.notice) {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92dvh;
+    margin: auto 0 0 !important;
+    border-radius: 28px 28px 0 0 !important;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  dialog:not(.drawer):not(.notice)[open] {
+    transition: translate 0.32s cubic-bezier(0.3, 0.8, 0.25, 1);
+  }
+
+  @starting-style {
+    dialog:not(.drawer):not(.notice)[open] { opacity: 1; scale: 1; translate: 0 100%; }
+  }
+
+  /* Grab handle. */
+  dialog:not(.drawer):not(.notice)[open]::before,
+  .drawer[open]::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 10px auto -8px;
+    border-radius: 99px;
+    background: #d5deec;
+  }
+
+  .drawer {
+    width: 100%;
+    max-width: 100%; /* the browser otherwise insets modal dialogs */
+    height: 88dvh;
+    max-height: 88dvh;
+    margin: auto 0 0 !important;
+    border-radius: 28px 28px 0 0;
+    translate: 0 100%;
+  }
+
+  @starting-style {
+    .drawer[open]:not([data-closing]) { translate: 0 100%; }
+  }
+
+  .overlay {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  .overlay > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 92dvh;
+    overflow-y: auto;
+    margin: 0 !important;
+    border-radius: 28px 28px 0 0 !important;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+    animation-name: sheet-in;
+  }
+
+  .ghost-out > * { animation: sheet-out 0.2s ease forwards; }
+
+  @keyframes sheet-in { from { translate: 0 100%; } }
+  @keyframes sheet-out { to { translate: 0 100%; } }
+
+  /* Dropdowns open as sheets too. */
+  .select-menu {
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-height: 70dvh !important;
+    border-radius: 28px 28px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    translate: 0 100%;
+  }
+
+  .select-menu:popover-open { translate: 0 0; }
+
+  @starting-style {
+    .select-menu:popover-open { translate: 0 100%; }
+  }
+
+  .select-menu::backdrop { background: rgba(11, 27, 63, 0.45); }
+}
+
+@media (max-width: 639.98px) {
+  /* Price tab on two-up cards. */
+  .notch { padding: 8px 9px 0 6px; gap: 4px; border-radius: 0 12px 0 0; }
+  .notch .line-through { font-size: 10px; }
+
+  /* A swipeable row in place of a grid. */
+  .rail {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: -1rem;
+    padding: 2px 1rem 6px;
+    scroll-padding-inline: 1rem;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { width: 44vw; flex-shrink: 0; scroll-snap-align: start; }
+
+  /* Boosted products: swipe instead of the moving strip. */
+  .boosted .marquee-wrapper {
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    mask-image: none;
+  }
+  .boosted .marquee { animation: none; padding-inline: 0.625rem; }
+  .boosted .marquee > [aria-hidden="true"] { display: none; }
+  .boosted .marquee > button { width: 46vw; margin-inline: 0.375rem; padding: 6px; scroll-snap-align: start; }
+}
