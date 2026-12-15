@@ -6,7 +6,7 @@ const settings = (title, parent) => ({ title, parent });
 export const PAGES = [
   ["/search-product", "Search results"],
   ["/home/categories", "All categories", "Pick a category, or jump straight to what is inside it"],
-  ["/all-boosted", "Boosted products", "Promoted by sellers right now"],
+  ["/all-boosted", "Featured products", "Hand-picked listings from sellers"],
   ["/cart", "Your cart", "Check your items, delivery and payment"],
   ["/order-history", "Orders", "Track what you bought and what you sold"],
   ["/order-history/order-details/:orderId", "Order details", undefined, "/order-history"],

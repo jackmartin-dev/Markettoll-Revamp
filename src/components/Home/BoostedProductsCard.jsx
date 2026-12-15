@@ -1,216 +1,159 @@
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
-import { AuthContext } from "../../context/authContext";
 import { BASE_URL } from "../../api/api";
-import { Airplane } from "../../assets/export";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
-import { FiArrowRight } from "react-icons/fi";
-import ProductRating from "../Global/ProductRating";
+import { FiArrowRight, FiArrowUpRight, FiAward } from "react-icons/fi";
 import { HoverImages } from "../ui/SmartImage";
-import { money } from "../ui/listing";
-import { askLogin } from "../ui/loginPrompt";
-import { confirmUnsave } from "../ui/confirm";
+import Stars from "../ui/Stars";
+import { money, ratingOf } from "../ui/listing";
 
+const priceOf = (item) => {
+  const pricing = item?.pricing;
+  const original = Number(pricing?.originalPrice ?? item?.price ?? 0);
+  const discounted = Number(pricing?.discountedPrice ?? original);
+  const hasDiscount = Boolean(pricing?.discount) || discounted < original;
+  const percent =
+    pricing?.discount?.type?.toUpperCase() === "PERCENTAGE" ? pricing?.discount?.value : null;
+  const amount = pricing?.discountAmount || pricing?.discount?.value;
+  return {
+    final: hasDiscount ? discounted : Number(item?.price ?? original),
+    original,
+    hasDiscount,
+    label: percent ? `${percent}% off` : amount ? `$${amount} off` : "Sale",
+  };
+};
+
+/**
+ * Featured products: a light band that runs by itself. Each card is a photo with
+ * a round bite taken out of its corner for the open button, the price riding
+ * its lower edge like a tag, and every other card sits lower so the row rolls
+ * like a wave. A big frosted "FEATURED" is set behind the cards.
+ */
 export default function BoostedProducts() {
   const navigate = useNavigate();
-  const { user } = useContext(AuthContext);
-
-  const [myProducts, setMyProducts] = useState([]);
+  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchMyProducts = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get(`${BASE_URL}/users/get-boosted-products`);
-      setMyProducts(res?.data?.data || []);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchMyProducts();
+    let alive = true;
+    setLoading(true);
+    axios
+      .get(`${BASE_URL}/users/get-boosted-products`)
+      .then((res) => alive && setItems(res?.data?.data || []))
+      .catch((error) => console.error(error))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  const handleAddToFavorite = async (item) => {
-    if (!user?.token) return askLogin("save this to your favourites");
-    try {
-      await axios.post(
-        `${BASE_URL}/users/wishlist-product/${item?._id}`,
-        {},
-        { headers: { Authorization: `Bearer ${user?.token}` } }
-      );
-      fetchMyProducts();
-      toast.success("Added to wishlist");
-    } catch (error) {
-      toast.error(error?.response?.data?.message || "Error adding favorite");
-    }
-  };
+  if (loading && !items.length) return <div className="shimmer h-[460px] w-full rounded-3xl" />;
+  if (!items.length) return null;
 
-  const handleRemoveFromFavorite = async (item) => {
-    if (!user?.token) return askLogin("save this to your favourites");
-    if (!(await confirmUnsave())) return;
-    try {
-      await axios.delete(`${BASE_URL}/users/wishlist-product/${item?._id}`, {
-        headers: { Authorization: `Bearer ${user?.token}` },
-      });
-      fetchMyProducts();
-      toast.success("Removed from wishlist");
-    } catch (error) {
-      toast.error(error?.response?.data?.message || "Error removing favorite");
-    }
-  };
-
-  if (loading && !myProducts.length) {
-    return <div className="shimmer h-[420px] w-full rounded-3xl" />;
-  }
-
-  if (!myProducts.length) return null;
-
-  const ratingOf = (item) => {
-    const r = item?.avgRating;
-    const count =
-      r?.oneStar + r?.twoStar + r?.threeStar + r?.fourStar + r?.fiveStar;
-    const total =
-      r?.oneStar +
-      r?.twoStar * 2 +
-      r?.threeStar * 3 +
-      r?.fourStar * 4 +
-      r?.fiveStar * 5;
-    return count > 0 ? total / count : 0;
-  };
+  const count = items.length;
 
   return (
     <section
       aria-labelledby="boosted-title"
-      className="boosted relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-night via-brand-deep to-brand py-4 text-white shadow-lift lg:rounded-[32px] lg:py-7"
+      className="boosted relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-soft via-white to-brand-soft/70 py-4 text-ink shadow-lift ring-1 ring-line lg:rounded-[32px] lg:py-6"
     >
-      <div
+      {/* A big, soft word behind the cards. */}
+      <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-40 h-96 w-96 rounded-full bg-brand/60 blur-3xl"
-      />
-      <div className="relative flex items-center justify-between gap-3 px-4 lg:px-8">
+        className="pointer-events-none absolute left-1/2 top-[56px] -translate-x-1/2 select-none whitespace-nowrap text-[21.5vw] font-black uppercase leading-[0.8] tracking-tighter text-brand/[0.13] lg:top-[80px] lg:text-[232px]"
+      >
+        Featured
+      </span>
+
+      <div className="relative z-20 flex items-center justify-between gap-3 px-4 lg:px-8">
         <h2
           id="boosted-title"
-          className="flex items-center gap-2 text-lg font-black tracking-tight lg:gap-3 lg:text-[32px]"
+          className="flex items-center gap-2 whitespace-nowrap text-lg font-black tracking-tight lg:gap-3 lg:text-2xl"
         >
-          Boosted products
-          <img src={Airplane} className="h-6 w-6 lg:h-8 lg:w-8" alt="" />
-          <span className="hidden text-sm font-medium tracking-normal text-white/70 xl:inline">
-            Promoted by sellers right now
+          <span className="relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-brand to-brand-deep text-white shadow-[0_8px_18px_-8px_rgba(0,61,172,0.8)] lg:h-10 lg:w-10">
+            <FiAward className="text-base lg:text-xl" />
+            <span aria-hidden="true" className="featured-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
           </span>
+          Featured products
         </h2>
         <button
           type="button"
           onClick={() => navigate("/all-boosted")}
-          className="btn border border-white/25 bg-white/10 text-white backdrop-blur hover:bg-white hover:text-brand-deep"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-bold text-brand-deep hover:underline"
         >
           See all <FiArrowRight />
         </button>
       </div>
 
-      <div className="marquee-wrapper relative mt-6 [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]">
-        <div className="marquee py-1">
-              {[...myProducts, ...myProducts]?.map((item, index) => {
-                const pricing = item?.pricing;
-                const hasDiscount =
-                  Boolean(pricing?.discount) ||
-                  (pricing?.discountedPrice !== undefined &&
-                    pricing?.originalPrice !== undefined &&
-                    Number(pricing?.discountedPrice) <
-                      Number(pricing?.originalPrice));
+      <div className="marquee-wrapper relative z-10 mt-12 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] lg:mt-24">
+        <div className="marquee items-start pb-6 lg:pb-10" style={{ animationDuration: `${Math.max(40, count * 5)}s` }}>
+          {[...items, ...items].map((item, index) => {
+            const { final, original, hasDiscount, label } = priceOf(item);
+            const { average, count: reviews } = ratingOf(item?.avgRating);
+            const copy = index >= count;
+            const stock = Number(item?.quantity ?? 0);
 
-                const discountType =
-                  pricing?.discount?.type?.toUpperCase() ||
-                  (pricing?.discountAmount ? "FIXED_AMOUNT" : "");
-
-                const discountBadgeLabel =
-                  discountType === "PERCENTAGE"
-                    ? `${
-                        pricing?.discount?.value ||
-                        Math.round(
-                          ((Number(pricing?.originalPrice) -
-                            Number(pricing?.discountedPrice)) /
-                            Number(pricing?.originalPrice)) *
-                            100
-                        )
-                      }% OFF`
-                    : pricing?.discountAmount || pricing?.discount?.value
-                    ? `$${
-                        pricing?.discountAmount || pricing?.discount?.value
-                      } OFF`
-                    : "";
-
-                const originalPrice =
-                  pricing?.originalPrice !== undefined
-                    ? Number(pricing.originalPrice)
-                    : Number(item?.price || 0);
-
-                const finalPrice = hasDiscount
-                  ? Number(pricing?.discountedPrice)
-                  : Number(item?.price || 0);
-
-                return (
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/products/${item?._id}`)}
-                    key={index}
-                    tabIndex={index >= myProducts.length ? -1 : 0}
-                    aria-hidden={index >= myProducts.length}
-                    className="group mx-2.5 w-[256px] shrink-0 rounded-3xl border border-white/20 bg-white/10 p-2.5 text-left backdrop-blur-md transition hover:-translate-y-1 hover:bg-white/20 motion-reduce:transform-none"
-                  >
-                    <span className="relative block aspect-square overflow-hidden rounded-3xl bg-white">
-                      <HoverImages images={item?.images} />
-                      {hasDiscount && discountBadgeLabel && (
-                        <span className="absolute right-3 top-3 rounded-full bg-sale px-3 py-1 text-xs font-black text-white shadow-md">
-                          {discountBadgeLabel}
-                        </span>
-                      )}
-                      <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-bold text-ink">
-                        {item?.fulfillmentMethod?.selfPickup
-                          ? "Pickup"
-                          : "Delivery"}
+            return (
+              <button
+                type="button"
+                onClick={() => navigate(`/products/${item?._id}`)}
+                key={index}
+                tabIndex={copy ? -1 : 0}
+                aria-hidden={copy}
+                aria-label={`View ${item?.name}`}
+                className={`group mx-1.5 w-[150px] shrink-0 text-left transition duration-300 hover:-translate-y-1.5 motion-reduce:transform-none lg:mx-2.5 lg:w-[228px] ${
+                  index % 2 ? "mt-8 lg:mt-10" : ""
+                }`}
+              >
+                <span className="relative block">
+                  {/* Photo, with a round bite out of the top-right corner. */}
+                  <span className="block drop-shadow-[0_20px_22px_rgba(0,36,104,0.28)]">
+                    <span className="relative block aspect-[4/5] overflow-hidden rounded-[28px] bg-white [mask-image:radial-gradient(circle_26px_at_calc(100%_-_28px)_28px,transparent_98%,#000_100%)]">
+                      <span className="absolute inset-0 block transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none">
+                        <HoverImages images={item?.images} />
                       </span>
-                    </span>
-
-                    <span className="block px-2 pb-1 pt-3">
-                      <span className="flex items-center justify-between gap-2">
-                        <span
-                          className="truncate text-base font-bold"
-                          title={item?.name}
-                        >
+                      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-brand-night/75 to-transparent" />
+                      <span className="absolute inset-x-2.5 bottom-6 block text-white lg:inset-x-3">
+                        <span className="block truncate text-[13px] font-bold lg:text-[15px]" title={item?.name}>
                           {item?.name}
                         </span>
-                        {ratingOf(item) > 0 && (
-                          <span className="shrink-0 rounded-full bg-white px-2 py-0.5">
-                          <ProductRating productAvgRating={ratingOf(item)} />
-                        </span>
-                        )}
-                      </span>
-                      <span className="mt-1.5 flex items-baseline gap-2">
-                        <span className="text-xl font-black">
-                          ${money(finalPrice)}
-                        </span>
-                        {hasDiscount && (
-                          <span className="text-sm text-white/70 line-through">
-                            ${money(originalPrice)}
-                          </span>
-                        )}
-                      </span>
-                      <span className="mt-1 block text-xs font-medium text-white/80">
-                        {Number(item?.quantity ?? 0) > 0
-                          ? `${item?.quantity} in stock`
-                          : "Out of stock"}
-                        {", "}
-                        {item?.quantitySold ?? 0} sold
                       </span>
                     </span>
-                  </button>
-                );
-              })}
+                  </span>
+
+                  {/* Opens the product; sits inside the bite. */}
+                  <span className="absolute right-2 top-2 grid h-9 w-9 lg:h-10 lg:w-10 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-deep text-lg text-white shadow-[0_8px_16px_-6px_rgba(0,61,172,0.8)] transition group-hover:scale-110 group-hover:rotate-12">
+                    <FiArrowUpRight />
+                  </span>
+
+                  {hasDiscount && (
+                    <span className="absolute left-3 top-3 rounded-full bg-sale px-2.5 py-1 text-[11px] font-black text-white shadow-md">
+                      {label}
+                    </span>
+                  )}
+
+                  {/* Price tag riding the lower edge. */}
+                  <span className="absolute -bottom-3.5 left-3 flex items-baseline gap-1.5 rounded-full bg-white py-1.5 pl-3.5 pr-3 shadow-[0_10px_18px_-8px_rgba(0,36,104,0.45)] ring-1 ring-line">
+                    <span className="text-base font-black leading-none tracking-tight text-brand-deep lg:text-lg">${money(final)}</span>
+                    {hasDiscount && <span className="text-[11px] text-muted line-through">${money(original)}</span>}
+                  </span>
+                </span>
+
+                <span className="mt-6 flex items-center gap-1.5 px-1.5 text-[13px]">
+                  <Stars average={average} className="text-[15px]" base="text-slate-300" fill="text-amber-400" />
+                  <span className="font-bold tabular-nums text-ink">
+                    {reviews > 0 ? average.toFixed(1) : "New"}
+                  </span>
+                  {reviews > 0 && <span className="font-medium text-muted">({reviews})</span>}
+                </span>
+                <span className="mt-0.5 flex items-center gap-1.5 px-1.5 text-xs font-medium text-muted">
+                  {item?.fulfillmentMethod?.selfPickup ? "Pickup" : "Delivery"}
+                  <span aria-hidden="true">·</span>
+                  {stock > 0 ? `${stock} in stock` : "Out of stock"}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

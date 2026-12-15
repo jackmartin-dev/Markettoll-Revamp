@@ -82,7 +82,9 @@ const HomePage = () => {
   );
 
   return (
-    <div className="shell py-3 lg:py-6">
+    <div className="relative">
+      <div aria-hidden="true" className="grid-bg" />
+    <div className="shell relative py-3 lg:py-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4 max-lg:hidden">
         <div>
           <h1 className="text-3xl font-black tracking-tight text-ink lg:text-4xl">
@@ -110,6 +112,7 @@ const HomePage = () => {
           Become an affiliate
         </Link>
       </p>
+    </div>
     </div>
   );
 };

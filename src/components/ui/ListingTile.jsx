@@ -1,5 +1,5 @@
 import { MdVerified } from "react-icons/md";
-import { IoIosStar } from "react-icons/io";
+import Stars from "./Stars";
 import { HoverImages } from "./SmartImage";
 import { money, ratingOf } from "./listing";
 
@@ -88,7 +88,22 @@ const ListingTile = ({ product, onOpen, action, priority }) => {
         >
           {product?.name}
         </h3>
-        <p className="mt-1 truncate text-xs text-muted">
+        <div
+          data-rating
+          className="mt-1 flex items-center gap-1.5 text-[11px] leading-none sm:text-xs"
+          title={count > 0 ? `${average.toFixed(1)} out of 5 from ${count} ${count === 1 ? "review" : "reviews"}` : "No reviews yet"}
+        >
+          <Stars average={average} className="text-[11px] sm:text-xs" />
+          {count > 0 ? (
+            <span className="font-bold tabular-nums text-ink">
+              {average.toFixed(1)}
+              <span className="ml-0.5 font-medium text-muted">({count})</span>
+            </span>
+          ) : (
+            <span className="font-medium text-muted">No reviews yet</span>
+          )}
+        </div>
+        <p className="mt-1.5 truncate text-xs text-muted">
           {[fulfilmentOf(product), place].filter(Boolean).join(" in ")}
         </p>
 
@@ -122,12 +137,6 @@ const ListingTile = ({ product, onOpen, action, priority }) => {
             <span className="shrink-0 font-bold text-sale">Sold out</span>
           ) : quantity <= 5 ? (
             <span className="shrink-0 font-bold text-amber-700">Only {quantity} left</span>
-          ) : count > 0 ? (
-            <span className="flex shrink-0 items-center gap-1 font-bold">
-              <IoIosStar className="text-sm text-amber-400" />
-              {average.toFixed(1)}
-              <span className="font-medium text-muted">({count})</span>
-            </span>
           ) : (
             <span className="shrink-0 font-medium text-emerald-700">In stock</span>
           )}

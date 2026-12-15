@@ -736,3 +736,69 @@ dialog:not(.drawer)[open] {
   }
 }
 
+
+/* A soft light that passes over the Featured badge now and then. */
+@keyframes featured-sheen {
+  0%, 55% { transform: translateX(0) skewX(-12deg); }
+  100% { transform: translateX(520%) skewX(-12deg); }
+}
+.featured-sheen { animation: featured-sheen 4.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .featured-sheen { animation: none; } }
+
+/* Featured spotlight: content settles in, the countdown bar fills once. */
+@keyframes featured-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes featured-fade { from { opacity: 0; } }
+@keyframes featured-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.featured-in { animation: featured-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.featured-fade { animation: featured-fade 0.8s ease both; }
+.featured-progress { animation: featured-progress linear forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .featured-in, .featured-fade { animation: none; }
+}
+
+/* Touching the strip holds it still so a card can be tapped. */
+.marquee:active { animation-play-state: paused; }
+
+/* Home backdrop: a faint grid that starts at the top of the page and dissolves
+   downward. A second, blurred copy makes the fade soften instead of just cut. */
+.grid-bg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 620px;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.grid-bg::before,
+.grid-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(0 152 234 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 152 234 / 0.07) 1px, transparent 1px);
+  background-size: 76px 76px;
+  background-position: center top;
+}
+
+.grid-bg::before {
+  -webkit-mask-image: radial-gradient(120% 100% at 50% 0%, #000 8%, transparent 62%);
+  mask-image: radial-gradient(120% 100% at 50% 0%, #000 8%, transparent 62%);
+  opacity: 0.9;
+}
+
+.grid-bg::after {
+  filter: blur(3px);
+  -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, transparent 25%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(130% 100% at 50% 0%, transparent 25%, #000 50%, transparent 100%);
+  opacity: 0.7;
+}
+
+@media (max-width: 1023px) {
+  .grid-bg { height: 520px; }
+  .grid-bg::before, .grid-bg::after { background-size: 56px 56px; }
+}

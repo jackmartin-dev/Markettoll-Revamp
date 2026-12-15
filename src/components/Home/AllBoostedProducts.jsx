@@ -36,7 +36,7 @@ export default function AllBoostedProducts() {
       setMyProducts((prev) => [...prev, ...newProducts]);
     } catch (error) {
       console.error(error);
-      toast.error(error?.response?.data?.message || "Error fetching boosted products");
+      toast.error(error?.response?.data?.message || "Error fetching featured products");
     } finally {
       setLoading(false);
     }
@@ -141,7 +141,7 @@ export default function AllBoostedProducts() {
 
       {!loading && !myProducts.length && (
         <p className="surface p-10 text-center text-muted">
-          No boosted products right now.
+          No featured products right now.
         </p>
       )}
     </div>

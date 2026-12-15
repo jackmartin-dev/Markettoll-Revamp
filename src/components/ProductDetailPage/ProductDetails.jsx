@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { FaHeart, FaMinus, FaPlus } from "react-icons/fa6";
 import ProductReviewsList from "./ProductReviewsList";
 import ChooseDeliveryModal from "./ChooseDeliveryModal";
-import { FiChevronRight, FiHeart, FiMapPin, FiPackage, FiTruck } from "react-icons/fi";
+import { FiAward, FiChevronRight, FiHeart, FiMapPin, FiPackage, FiTruck } from "react-icons/fi";
 import { IoIosStar } from "react-icons/io";
 import ProductGallery from "./ProductGallery";
 import RelatedProducts from "./RelatedProducts";
@@ -18,7 +18,6 @@ import { AuthContext } from "../../context/authContext";
 import { toast } from "react-toastify";
 import ProductSeller from "./ProductSeller";
 import { HiOutlineDotsVertical } from "react-icons/hi";
-import { Airplane } from "../../assets/export";
 import { CartProductContext } from "../../context/cartProductContext";
 import { DetailSkeleton } from "../ui/Skeletons";
 import ButtonLoader from "../Global/ButtonLoader";
@@ -277,14 +276,6 @@ const ProductDetails = () => {
     product?.boostPlan?.name !== "No Plan" &&
     product?.boostPlan?.expiresAt &&
     new Date(product?.boostPlan?.expiresAt) > new Date();
-  const createdAt = product?.boostPlan?.purchasedAt;
-  const expiresAt = product?.boostPlan?.expiresAt;
-
-  const start = new Date(createdAt);
-  const end = new Date(expiresAt);
-
-  const diffMs = end - start;
-  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
   const isOwner = product?.seller === userProfile?._id;
   const inStock = Number(product?.quantity ?? 0) > 0;
@@ -390,13 +381,13 @@ const ProductDetails = () => {
 
         <div className="min-w-0 max-lg:relative max-lg:-mx-4 max-lg:shadow-[0_-10px_30px_-12px_rgba(0,20,70,0.35)] max-lg:-mt-11 max-lg:rounded-t-[28px] max-lg:bg-white max-lg:px-4 max-lg:pt-5">
           {isBoosted && (
-            <p className="mb-4 flex flex-wrap items-center gap-2 border-l-4 border-brand bg-brand-soft px-3 py-2 text-sm font-bold text-brand-deep">
-              <img src={Airplane} className="h-4 w-4" alt="" />
-              Boosted until {new Date(product.boostPlan.expiresAt).toLocaleDateString()}
-              <span className="ml-auto font-medium">
-                {diffDays} {diffDays === 1 ? "day" : "days"} left
+            <div className="relative mb-4 inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-brand-night via-brand-deep to-brand py-1 pl-1 pr-4 text-white shadow-[0_10px_22px_-10px_rgba(0,61,172,0.8)] ring-1 ring-white/20">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-brand-deep">
+                <FiAward className="text-[15px]" />
               </span>
-            </p>
+              <span className="text-[11px] font-bold uppercase leading-none tracking-[0.14em]">Featured product</span>
+              <span aria-hidden="true" className="featured-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+            </div>
           )}
 
           <div className="flex items-start justify-between gap-4">
